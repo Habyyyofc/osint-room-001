@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSINT ROOM 001 — THE ORIGINAL IMAGE</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1014;--panel:#121b22;--line:#263640;--muted:#9aabb5;--green:#7cf0b2;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#14232b,transparent 38%),var(--bg);color:#e8f0f3;font:15px/1.55 system-ui,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto;padding:34px 20px 70px}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:18px}
+.tag{color:var(--green);font-size:12px;letter-spacing:.16em;font-weight:700}h1{font-size:clamp(27px,5vw,43px);line-height:1.1;margin:12px 0}h2{font-size:19px;margin:0 0 8px}
+p{color:#c3d0d6}.muted{color:var(--muted)}.panel{background:rgba(18,27,34,.94);border:1px solid var(--line);border-radius:13px;padding:21px;margin:18px 0}
+.evidence{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.evidence img{width:100%;border-radius:8px;border:1px solid var(--line)}
+code{background:#081015;border:1px solid #263640;padding:3px 7px;border-radius:5px;color:var(--green)}
+input{width:100%;padding:12px;background:#081015;color:#fff;border:1px solid #344955;border-radius:7px;margin:8px 0}
+button{padding:11px 16px;border:0;border-radius:7px;background:var(--green);color:#07130d;font-weight:800;cursor:pointer}
+.task{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}.locked{opacity:.48}.status{min-height:23px;font-size:13px}.good{color:var(--green)}.bad{color:var(--red)}
+details{margin-top:12px;color:var(--muted)}a{color:var(--green)}footer{margin-top:30px;color:var(--muted);font-size:12px}
+@media(max-width:650px){.evidence{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body><main>
+<div class="top"><div><div class="tag">TRAINING SIMULATION / CASE 001</div><h1>THE ORIGINAL IMAGE</h1><div class="muted">OSINT ROOM 001 · Difficulty: Easy</div></div><div class="tag">STATUS: OPEN</div></div>
+<section class="panel">
+<h2>Briefing</h2>
+<p>Sebuah gambar ber-watermark ditemukan di forum fiksi. Tugasmu adalah menemukan file asli, membaca metadata, lalu menghubungkan petunjuk yang tersedia.</p>
+<p><b>Catatan:</b> Semua identitas, gambar, dan petunjuk di room ini dibuat khusus untuk latihan. Tidak ada target atau data pribadi sungguhan.</p>
+</section>
+<section class="panel evidence">
+<div><h2>Evidence A — Preview</h2><p class="muted">File yang ditemukan di forum.</p><img src="/media/preview/IMG_047.jpg" alt="Preview gambar fiksi dengan watermark"></div>
+<div><h2>Initial clue</h2><p>Nama file: <code>IMG_047.jpg</code></p><p>Forum menyebut gambar ini sebagai salinan terkompresi. Diduga ada versi original yang tersimpan di direktori media.</p><p class="muted">Petunjuk: perhatikan struktur URL gambar.</p></div>
+</section>
+<section class="panel">
+<h2>Investigation tasks</h2>
+<div class="task" id="task1"><b>01 / Find the original</b><p>Ubah URL preview untuk membuka file original. Jika berhasil, masukkan kata kunci direktori yang benar.</p><input id="a1" placeholder="Jawaban"><button onclick="submitAnswer(1)">Submit</button><div class="status" id="s1"></div><details><summary>Hint</summary>Bandingkan bagian <code>/media/preview/</code> pada URL dengan lokasi file yang dicari.</details></div>
+<div class="task locked" id="task2"><b>02 / Read the metadata</b><p>Setelah menemukan gambar original, periksa metadata EXIF. Siapa nama akun pembuat gambar?</p><input id="a2" placeholder="Terkunci — selesaikan task 01" disabled><button disabled>Submit</button><div class="status" id="s2"></div><details><summary>Hint</summary>Metadata pembuat tersimpan pada field Artist.</details></div>
+<div class="task locked" id="task3"><b>03 / Connect the profile</b><p>Profil publik fiksi dengan username yang sama mencantumkan kota pada bio. Kota apa?</p><input id="a3" placeholder="Terkunci — selesaikan task 02" disabled><button disabled>Submit</button><div class="status" id="s3"></div><details><summary>Hint</summary>Bio profil: “Street photographer. Based in Bandung.”</details></div>
+<div class="task locked" id="task4"><b>04 / Submit the flag</b><p>Gabungkan username dan kota sesuai format flag.</p><input id="a4" placeholder="Terkunci — selesaikan task 03" disabled><button disabled>Submit</button><div class="status" id="s4"></div></div>
+</section>
+<footer>OSINT ROOM 001 · Local training server · Fictional evidence only</footer>
+</main>
+<script>
+const answers = {1:"original",2:"arka_n",3:"bandung",4:"RAVEN{arka_n_bandung}"};
+async function submitAnswer(n){
+ const field=document.getElementById("a"+n), status=document.getElementById("s"+n);
+ const res=await fetch("/api/answer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task:"task"+n,answer:field.value})});
+ const data=await res.json(); status.textContent=data.message; status.className="status "+(data.ok?"good":"bad");
+ if(data.ok && n<4){const next=n+1, box=document.getElementById("task"+next);box.classList.remove("locked");const input=document.getElementById("a"+next);input.disabled=false;input.placeholder="Masukkan jawaban";box.querySelector("button").disabled=false;}
+ if(data.ok && n===1){status.innerHTML='Benar. <a href="/media/original/IMG_047.jpg" target="_blank">Buka file original</a> lalu periksa metadata EXIF.';}
+ if(data.ok && n===4){status.textContent="CASE CLOSED — FLAG ACCEPTED. Kamu menyelesaikan room ini.";}
+}
+</script></body></html>
